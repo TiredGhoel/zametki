@@ -1,0 +1,2039 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#FAF9F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F0E0D" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Заметки с картинками и чеклистами. Синхронизация между устройствами.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Заметки — Pro">
+<meta property="og:description" content="Премиальные заметки с чеклистами, картинками и синхронизацией.">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary">
+<title>Заметки — Pro</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23FF6B35'/%3E%3Cstop offset='1' stop-color='%23FF8C42'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='22' fill='url(%23g)'/%3E%3Cpath d='M32 20 L64 20 L76 32 L76 80 L32 80 Z' fill='white'/%3E%3Cpath d='M64 20 L64 32 L76 32' fill='none' stroke='%23FF6B35' stroke-width='2'/%3E%3Cline x1='42' y1='46' x2='66' y2='46' stroke='%23FF8C42' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='42' y1='56' x2='66' y2='56' stroke='%23FF8C42' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='42' y1='66' x2='58' y2='66' stroke='%23FF8C42' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  :root {
+    --bg: #FAF9F7; --surface: #FFFFFF; --surface-2: #F5F2ED; --surface-3: #ECE7DF;
+    --text: #1A1817; --text-2: #6B6560; --text-3: #A39B92;
+    --line: rgba(26,24,23,0.06); --line-2: rgba(26,24,23,0.10);
+    --accent: #FF6B35; --accent-2: #FF8C42;
+    --accent-soft: rgba(255,107,53,0.10); --accent-glow: rgba(255,107,53,0.35);
+    --success: #34C759; --danger: #FF3B30; --pin: #FFB800; --gold: #D4A574;
+    --shadow-xs: 0 1px 2px rgba(26,24,23,0.04);
+    --shadow-sm: 0 2px 8px rgba(26,24,23,0.05), 0 1px 2px rgba(26,24,23,0.03);
+    --shadow-md: 0 8px 24px rgba(26,24,23,0.08), 0 2px 6px rgba(26,24,23,0.04);
+    --shadow-lg: 0 20px 48px rgba(26,24,23,0.12), 0 6px 16px rgba(26,24,23,0.06);
+    --shadow-xl: 0 32px 80px rgba(26,24,23,0.16), 0 12px 24px rgba(26,24,23,0.08);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  [data-theme="dark"] {
+    --bg: #0F0E0D; --surface: #1A1817; --surface-2: #252220; --surface-3: #302C29;
+    --text: #F5F3F0; --text-2: #A8A098; --text-3: #6B6560;
+    --line: rgba(255,255,255,0.08); --line-2: rgba(255,255,255,0.14);
+    --accent: #FF8C42; --accent-2: #FFA65C;
+    --accent-soft: rgba(255,140,66,0.15); --accent-glow: rgba(255,140,66,0.4);
+    --gold: #E8B67E;
+    --shadow-xs: 0 1px 2px rgba(0,0,0,0.3);
+    --shadow-sm: 0 2px 8px rgba(0,0,0,0.35), 0 1px 2px rgba(0,0,0,0.2);
+    --shadow-md: 0 8px 24px rgba(0,0,0,0.45), 0 2px 6px rgba(0,0,0,0.2);
+    --shadow-lg: 0 20px 48px rgba(0,0,0,0.55), 0 6px 16px rgba(0,0,0,0.3);
+    --shadow-xl: 0 32px 80px rgba(0,0,0,0.6), 0 12px 24px rgba(0,0,0,0.4);
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, system-ui, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.5;
+    overflow-x: hidden;
+    transition: background .5s var(--ease-smooth), color .5s var(--ease-smooth);
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+  input, textarea { font: inherit; color: inherit; }
+  ::selection { background: var(--accent-soft); color: var(--text); }
+
+  .ambient {
+    position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% -10%, var(--accent-soft), transparent 60%),
+      radial-gradient(ellipse 60% 50% at 90% 110%, rgba(255,140,66,0.05), transparent 60%);
+    animation: ambientFloat 20s ease-in-out infinite alternate;
+  }
+  @keyframes ambientFloat {
+    0% { transform: translate(0,0) scale(1); opacity: .9; }
+    100% { transform: translate(-3%, 2%) scale(1.08); opacity: 1; }
+  }
+
+  .env-banner {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 99999;
+    padding: 14px 20px;
+    background: linear-gradient(135deg, #ff3b30, #ff6b35);
+    color: #fff; font-size: 14px; line-height: 1.5;
+    text-align: center; font-weight: 500;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    animation: bannerIn .5s var(--ease-spring);
+  }
+  .env-banner b { display: block; margin-bottom: 4px; font-size: 15px; }
+  .env-banner small { opacity: 0.9; font-size: 12.5px; }
+  @keyframes bannerIn { from { transform: translateY(-100%); } to { transform: translateY(0); } }
+  body.has-banner { padding-top: 80px; }
+
+  /* AUTH */
+  #authScreen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .auth-card {
+    width: 100%; max-width: 400px;
+    background: var(--surface); border-radius: 32px;
+    padding: 44px 32px 36px;
+    box-shadow: var(--shadow-xl); border: 1px solid var(--line);
+    animation: authIn .7s var(--ease-smooth) both;
+    position: relative; overflow: hidden;
+  }
+  .auth-card::before {
+    content: ""; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+    background: radial-gradient(circle at 30% 20%, var(--accent-soft), transparent 40%);
+    pointer-events: none;
+  }
+  @keyframes authIn { from { opacity: 0; transform: translateY(30px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  .auth-brand { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 6px; position: relative; }
+  .brand-mark {
+    width: 44px; height: 44px; border-radius: 13px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: flex; align-items: center; justify-content: center;
+    color: #fff;
+    box-shadow: 0 8px 20px var(--accent-glow);
+    animation: brandPulse 3s ease-in-out infinite;
+  }
+  @keyframes brandPulse { 0%, 100% { transform: scale(1) rotate(0); } 50% { transform: scale(1.05) rotate(-2deg); } }
+  .brand-name { font-size: 22px; font-weight: 800; letter-spacing: -0.6px; }
+  .brand-name .dot { color: var(--accent); }
+  .auth-sub { text-align: center; color: var(--text-2); font-size: 13.5px; margin-bottom: 28px; position: relative; }
+  .privacy-note {
+    display: flex; gap: 10px; align-items: flex-start;
+    padding: 11px 13px; margin-bottom: 22px;
+    background: rgba(255,180,0,0.08); border: 1px solid rgba(255,180,0,0.2);
+    border-radius: 14px; font-size: 11.5px; line-height: 1.55;
+    color: #A67C00; position: relative;
+  }
+  [data-theme="dark"] .privacy-note { color: #FCD34D; background: rgba(255,180,0,0.1); }
+  .privacy-note .ic { flex-shrink: 0; font-size: 14px; }
+  .tabs { display: flex; background: var(--surface-2); border-radius: 14px; padding: 4px; margin-bottom: 22px; position: relative; }
+  .tab {
+    flex: 1; padding: 10px; text-align: center;
+    font-size: 13px; font-weight: 600; color: var(--text-2);
+    border-radius: 10px; position: relative; z-index: 1;
+    transition: color .3s var(--ease-smooth);
+  }
+  .tab.active { color: var(--text); }
+  .tab-indicator {
+    position: absolute; top: 4px; bottom: 4px;
+    background: var(--surface); border-radius: 10px;
+    box-shadow: var(--shadow-sm);
+    transition: transform .4s var(--ease-spring), width .4s var(--ease-spring);
+    z-index: 0;
+  }
+  .field { margin-bottom: 14px; position: relative; }
+  .field label { display: block; font-size: 12px; color: var(--text-2); margin-bottom: 7px; font-weight: 600; padding-left: 4px; }
+  .field input {
+    width: 100%; padding: 14px 16px;
+    background: var(--surface-2); border: 1.5px solid transparent;
+    border-radius: 14px; color: var(--text); font-size: 15px; outline: none;
+    transition: all .25s var(--ease-smooth);
+  }
+  .field input:focus { border-color: var(--accent); background: var(--surface); box-shadow: 0 0 0 4px var(--accent-soft); }
+  .field .hint { font-size: 11px; color: var(--text-3); margin-top: 5px; padding-left: 4px; }
+  .auth-btn {
+    width: 100%; padding: 15px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff; font-weight: 700; font-size: 15px;
+    border-radius: 14px; margin-top: 12px;
+    box-shadow: 0 8px 24px var(--accent-glow);
+    transition: transform .2s var(--ease-spring), box-shadow .25s;
+    position: relative; overflow: hidden;
+  }
+  .auth-btn:hover { box-shadow: 0 12px 32px var(--accent-glow); }
+  .auth-btn:active { transform: scale(0.97); }
+  .auth-btn:disabled { opacity: .6; cursor: wait; }
+  .auth-error, .auth-info {
+    margin-top: 14px; padding: 11px 14px;
+    border-radius: 12px; font-size: 13px; display: none; font-weight: 500;
+  }
+  .auth-error { background: rgba(255,59,48,0.1); color: var(--danger); border: 1px solid rgba(255,59,48,0.2); }
+  .auth-info { background: rgba(52,199,89,0.1); color: var(--success); border: 1px solid rgba(52,199,89,0.2); }
+  .auth-error.show, .auth-info.show { display: block; animation: shake .4s var(--ease-out); }
+  @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .auth-hint { margin-top: 22px; text-align: center; font-size: 11.5px; color: var(--text-3); line-height: 1.6; position: relative; }
+
+  /* APP */
+  #appScreen { display: none; min-height: 100vh; padding-bottom: 120px; }
+  .app-header {
+    position: sticky; top: 0; z-index: 40;
+    background: color-mix(in srgb, var(--bg) 80%, transparent);
+    backdrop-filter: saturate(200%) blur(24px);
+    -webkit-backdrop-filter: saturate(200%) blur(24px);
+    border-bottom: 1px solid var(--line);
+  }
+  .app-header-inner {
+    max-width: 1280px; margin: 0 auto;
+    padding: 14px 20px; display: flex; align-items: center; gap: 12px;
+  }
+  .app-brand { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .app-brand-mark {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: flex; align-items: center; justify-content: center;
+    color: #fff;
+    box-shadow: 0 4px 12px var(--accent-glow);
+  }
+  .app-brand-name { font-size: 16px; font-weight: 800; letter-spacing: -0.4px; white-space: nowrap; }
+  .app-brand-name .dot { color: var(--accent); }
+  .search-box { flex: 1; max-width: 400px; position: relative; }
+  .search-box input {
+    width: 100%; padding: 10px 16px 10px 40px;
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 12px; font-size: 14px; outline: none;
+    transition: all .25s var(--ease-smooth); box-shadow: var(--shadow-xs);
+  }
+  .search-box input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+  .search-box::before {
+    content: ""; position: absolute; left: 14px; top: 50%;
+    width: 15px; height: 15px; transform: translateY(-50%);
+    background: var(--text-3);
+    -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M15.5 14h-.79l-.28-.27a6.5 6.5 0 10-.7.7l.27.28v.79l5 5 1.5-1.5-5-5zm-6 0a4.5 4.5 0 110-9 4.5 4.5 0 010 9z'/></svg>") center/contain no-repeat;
+            mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M15.5 14h-.79l-.28-.27a6.5 6.5 0 10-.7.7l.27.28v.79l5 5 1.5-1.5-5-5zm-6 0a4.5 4.5 0 110-9 4.5 4.5 0 010 9z'/></svg>") center/contain no-repeat;
+  }
+  .header-actions { display: flex; gap: 6px; align-items: center; margin-left: auto; }
+  .btn-icon {
+    width: 38px; height: 38px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--surface); border: 1px solid var(--line);
+    font-size: 15px; color: var(--text-2);
+    transition: all .25s var(--ease-smooth);
+    position: relative; overflow: hidden;
+  }
+  .btn-icon:hover { color: var(--accent); border-color: var(--accent); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+  .btn-icon:active { transform: scale(0.94); }
+  .sync-status {
+    display: flex; align-items: center; gap: 6px;
+    padding: 6px 10px; border-radius: 999px;
+    font-size: 11px; font-weight: 600;
+    background: var(--surface); border: 1px solid var(--line);
+    color: var(--text-2); white-space: nowrap;
+  }
+  .sync-status .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--success);
+    box-shadow: 0 0 8px var(--success);
+    transition: background .3s, box-shadow .3s;
+  }
+  .sync-status.syncing .dot { background: var(--pin); box-shadow: 0 0 8px var(--pin); animation: pulse 1s infinite; }
+  .sync-status.error .dot { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+  @media (max-width: 520px) { .sync-status span:not(.dot) { display: none; } .sync-status { padding: 6px 8px; } }
+  .user-badge {
+    display: flex; align-items: center; gap: 7px;
+    padding: 4px 12px 4px 4px;
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 999px; font-size: 13px; font-weight: 600;
+    max-width: 140px;
+  }
+  .user-avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff; display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 800; flex-shrink: 0;
+    box-shadow: 0 2px 6px var(--accent-glow);
+  }
+  .user-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .main { max-width: 1280px; margin: 0 auto; padding: 24px 20px 20px; }
+  .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+  .page-title { font-size: 34px; font-weight: 900; letter-spacing: -1.2px; line-height: 1.1; }
+  .page-title .accent { color: var(--accent); }
+  .page-stats { display: flex; gap: 14px; font-size: 12px; color: var(--text-2); font-weight: 500; padding-bottom: 6px; }
+  .page-stats .stat { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
+  .page-stats .stat-num { font-size: 18px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+  .page-stats .stat-num.accent { color: var(--accent); }
+  .filter-chips { display: flex; gap: 8px; margin-bottom: 24px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+  .filter-chips::-webkit-scrollbar { display: none; }
+  .chip {
+    padding: 8px 16px; background: var(--surface);
+    border: 1px solid var(--line); border-radius: 999px;
+    font-size: 13px; font-weight: 600; color: var(--text-2);
+    white-space: nowrap; transition: all .3s var(--ease-spring);
+    box-shadow: var(--shadow-xs); display: inline-flex; align-items: center; gap: 6px;
+  }
+  .chip:hover { color: var(--text); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+  .chip.active { background: var(--text); color: var(--bg); border-color: var(--text); box-shadow: var(--shadow-md); }
+  .chip .chip-count {
+    font-size: 11px; padding: 1px 6px;
+    background: var(--surface-2); color: var(--text-2);
+    border-radius: 999px; font-variant-numeric: tabular-nums;
+  }
+  .chip.active .chip-count { background: rgba(255,255,255,0.15); color: var(--bg); }
+  [data-theme="dark"] .chip.active .chip-count { background: rgba(0,0,0,0.2); color: var(--text); }
+
+  .skeleton-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .skeleton-card {
+    background: var(--surface); border-radius: 24px; padding: 22px;
+    min-height: 160px; border: 1px solid var(--line);
+    position: relative; overflow: hidden;
+  }
+  .skeleton-card::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent, var(--surface-2), transparent);
+    animation: shimmer 1.5s infinite;
+  }
+  @keyframes shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+  .skeleton-line { height: 12px; border-radius: 6px; background: var(--surface-2); margin-bottom: 10px; }
+  .skeleton-line.w-60 { width: 60%; }
+  .skeleton-line.w-80 { width: 80%; }
+  .skeleton-line.w-40 { width: 40%; margin-top: 20px; }
+
+  .notes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; animation: gridIn .4s var(--ease-smooth); }
+  @keyframes gridIn { from { opacity: 0; } to { opacity: 1; } }
+  .note-card {
+    background: var(--surface); border-radius: 24px;
+    padding: 22px 22px 16px; cursor: pointer; position: relative;
+    box-shadow: var(--shadow-sm); border: 1px solid var(--line);
+    transition: transform .4s var(--ease-spring), box-shadow .4s var(--ease-smooth), border-color .3s;
+    display: flex; flex-direction: column; min-height: 160px;
+    animation: cardEnter .5s var(--ease-spring) both;
+    overflow: hidden; will-change: transform;
+  }
+  @keyframes cardEnter { from { opacity: 0; transform: translateY(12px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  .note-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); border-color: var(--line-2); }
+  .note-card:active { transform: translateY(-2px) scale(0.99); transition-duration: .1s; }
+  .note-card::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--note-color, var(--accent)); opacity: 0; transition: opacity .3s;
+    z-index: 2;
+  }
+  .note-card:hover::before { opacity: 1; }
+  .note-card.pinned { background: linear-gradient(135deg, rgba(255,184,0,0.08), transparent 60%), var(--surface); }
+  .note-card.pinned::before { opacity: 1; background: linear-gradient(90deg, var(--pin), var(--gold)); height: 4px; }
+  .note-card.removing { animation: cardOut .35s var(--ease-smooth) forwards; }
+  @keyframes cardOut { to { opacity: 0; transform: scale(0.9) translateY(-10px); } }
+
+  /* Превью картинок в карточке */
+  .note-thumbnail {
+    position: relative;
+    margin: -22px -22px 14px;
+    height: 140px;
+    overflow: hidden;
+    background: var(--surface-2);
+  }
+  .note-thumbnail img {
+    width: 100%; height: 100%;
+    object-fit: cover; display: block;
+    transition: transform .4s var(--ease-smooth);
+  }
+  .note-card:hover .note-thumbnail img { transform: scale(1.04); }
+  .note-thumbnail .thumb-more {
+    position: absolute; bottom: 10px; right: 10px;
+    background: rgba(0,0,0,0.7); color: #fff;
+    font-size: 12px; font-weight: 700;
+    padding: 4px 10px; border-radius: 999px;
+    backdrop-filter: blur(6px);
+  }
+
+  .note-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+  .note-title-wrap { flex: 1; min-width: 0; }
+  .note-title {
+    font-size: 17px; font-weight: 800; letter-spacing: -0.3px; line-height: 1.3;
+    overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    word-break: break-word; color: var(--text);
+  }
+  .note-title.empty { color: var(--text-3); font-weight: 500; font-style: italic; }
+  .note-badges { display: flex; gap: 5px; flex-shrink: 0; align-items: center; }
+  .pin-icon {
+    width: 24px; height: 24px; border-radius: 8px;
+    background: rgba(255,184,0,0.15); color: var(--pin);
+    display: flex; align-items: center; justify-content: center; font-size: 13px;
+    animation: pinSpin .5s var(--ease-spring);
+  }
+  @keyframes pinSpin { from { transform: rotate(-90deg) scale(0); } to { transform: rotate(0) scale(1); } }
+  .type-icon { color: var(--text-3); font-size: 14px; }
+  .note-body {
+    color: var(--text-2); font-size: 14px;
+    overflow: hidden; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical;
+    white-space: pre-wrap; word-break: break-word;
+    flex: 1; margin-bottom: 10px; line-height: 1.55;
+  }
+  .note-checklist { flex: 1; display: flex; flex-direction: column; gap: 7px; margin-bottom: 10px; }
+  .check-item {
+    display: flex; align-items: center; gap: 10px; font-size: 14px;
+    padding: 3px 0; cursor: pointer; border-radius: 8px;
+    transition: background .2s;
+  }
+  .check-item:hover { background: var(--accent-soft); }
+  .checkbox {
+    width: 20px; height: 20px; flex-shrink: 0; border-radius: 50%;
+    border: 2px solid var(--text-3);
+    display: flex; align-items: center; justify-content: center;
+    transition: all .35s var(--ease-spring); background: transparent;
+  }
+  .checkbox svg {
+    width: 12px; height: 12px; stroke: #fff; fill: none;
+    stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round;
+    stroke-dasharray: 24; stroke-dashoffset: 24;
+    transition: stroke-dashoffset .35s var(--ease-spring);
+  }
+  .check-item.done .checkbox { background: var(--accent); border-color: var(--accent); transform: scale(1.05); box-shadow: 0 2px 8px var(--accent-glow); }
+  .check-item.done .checkbox svg { stroke-dashoffset: 0; }
+  .check-text {
+    flex: 1; color: var(--text); transition: color .3s;
+    word-break: break-word; line-height: 1.45; position: relative;
+  }
+  .check-text::after {
+    content: ""; position: absolute; left: 0; top: 50%; height: 1.5px; width: 0;
+    background: currentColor; transition: width .3s var(--ease-smooth);
+  }
+  .check-item.done .check-text { color: var(--text-3); }
+  .check-item.done .check-text::after { width: 100%; }
+  .check-more { font-size: 12px; color: var(--text-3); padding: 2px 0 0 30px; font-weight: 500; }
+  .check-all-done {
+    flex: 1; display: flex; align-items: center; gap: 8px;
+    color: var(--success); font-size: 14px; font-weight: 600;
+    padding: 8px 0; margin-bottom: 10px;
+  }
+  .check-all-done .em { font-size: 18px; }
+
+  .note-footer {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    font-size: 11.5px; color: var(--text-3);
+    margin-top: auto; padding-top: 12px;
+    border-top: 1px solid var(--line); font-weight: 500;
+  }
+  .note-meta { display: flex; align-items: center; gap: 8px; }
+  .progress-ring { width: 16px; height: 16px; transform: rotate(-90deg); flex-shrink: 0; }
+  .progress-ring circle { fill: none; stroke-width: 2.5; transition: stroke-dashoffset .5s var(--ease-smooth); }
+  .progress-ring .bg { stroke: var(--line-2); }
+  .progress-ring .fg { stroke: var(--accent); stroke-linecap: round; }
+  .note-delete {
+    opacity: 0; padding: 5px 9px; border-radius: 8px;
+    color: var(--danger); font-size: 13px;
+    transition: opacity .2s, background .2s, transform .2s;
+  }
+  .note-card:hover .note-delete { opacity: 1; }
+  .note-delete:hover { background: rgba(255,59,48,0.1); transform: scale(1.05); }
+
+  .empty-state { text-align: center; padding: 80px 20px; color: var(--text-2); animation: fadeIn .5s var(--ease-smooth); }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .empty-illustration {
+    width: 100px; height: 100px; margin: 0 auto 20px;
+    background: linear-gradient(135deg, var(--accent-soft), transparent);
+    border-radius: 30px; display: flex; align-items: center; justify-content: center;
+    font-size: 44px; animation: float 3s ease-in-out infinite;
+    box-shadow: 0 20px 40px -20px var(--accent-glow);
+  }
+  @keyframes float { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-8px) rotate(3deg); } }
+  .empty-state h3 { font-size: 19px; color: var(--text); margin-bottom: 6px; font-weight: 800; letter-spacing: -0.3px; }
+  .empty-state p { font-size: 14px; max-width: 280px; margin: 0 auto; line-height: 1.6; }
+
+  /* FAB */
+  .fab-wrap {
+    position: fixed; bottom: max(24px, env(safe-area-inset-bottom, 24px));
+    right: 24px; z-index: 60; display: flex; flex-direction: column;
+    align-items: flex-end; gap: 14px;
+  }
+  .fab-main {
+    width: 60px; height: 60px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff; font-size: 28px; font-weight: 300;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 12px 32px var(--accent-glow), 0 4px 12px rgba(0,0,0,0.08);
+    transition: transform .4s var(--ease-spring), box-shadow .3s;
+    position: relative; overflow: hidden;
+  }
+  .fab-main:hover { box-shadow: 0 16px 40px var(--accent-glow), 0 6px 16px rgba(0,0,0,0.1); }
+  .fab-main:active { transform: scale(0.9); }
+  .fab-main.rotated { transform: rotate(135deg); }
+  .fab-main.rotated:active { transform: rotate(135deg) scale(0.9); }
+  .fab-main .plus { line-height: 1; margin-top: -3px; }
+  .fab-menu { display: flex; flex-direction: column; gap: 12px; align-items: flex-end; pointer-events: none; }
+  .fab-menu.open { pointer-events: auto; }
+  .fab-item {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--surface); padding: 8px 16px 8px 8px;
+    border-radius: 999px; box-shadow: var(--shadow-md);
+    border: 1px solid var(--line);
+    opacity: 0; transform: translateY(16px) scale(0.85);
+    transition: all .35s var(--ease-spring);
+    font-size: 13px; font-weight: 700;
+  }
+  .fab-menu.open .fab-item { opacity: 1; transform: translateY(0) scale(1); }
+  .fab-menu.open .fab-item:nth-child(1) { transition-delay: .06s; }
+  .fab-menu.open .fab-item:nth-child(2) { transition-delay: .12s; }
+  .fab-item:active { transform: scale(0.95) !important; }
+  .fab-item .ic {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--accent-soft); color: var(--accent);
+    display: flex; align-items: center; justify-content: center; font-size: 16px;
+  }
+
+  /* MODAL */
+  .modal-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.35);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: none; align-items: flex-end; justify-content: center;
+    z-index: 100; animation: backdropIn .25s var(--ease-out);
+  }
+  .modal-backdrop.show { display: flex; }
+  @keyframes backdropIn { from { opacity: 0; } to { opacity: 1; } }
+  @media (min-width: 640px) { .modal-backdrop { align-items: center; padding: 24px; } }
+  .modal {
+    background: var(--surface); width: 100%; max-width: 600px;
+    max-height: 92vh; overflow-y: auto;
+    border-radius: 28px 28px 0 0; padding: 24px;
+    animation: sheetUp .5s var(--ease-spring);
+    box-shadow: var(--shadow-xl); border: 1px solid var(--line);
+  }
+  @media (min-width: 640px) { .modal { border-radius: 28px; animation: modalPop .4s var(--ease-spring); } }
+  @keyframes sheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  @keyframes modalPop { from { opacity: 0; transform: scale(0.94) translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+  .modal-drag-handle { width: 44px; height: 4px; background: var(--line-2); border-radius: 2px; margin: 0 auto 16px; }
+  @media (min-width: 640px) { .modal-drag-handle { display: none; } }
+  .modal-tabs { display: flex; gap: 4px; background: var(--surface-2); border-radius: 12px; padding: 4px; margin-bottom: 20px; position: relative; }
+  .modal-tab {
+    flex: 1; padding: 9px; text-align: center;
+    font-size: 13px; font-weight: 700; color: var(--text-2);
+    border-radius: 9px; position: relative; z-index: 1;
+    transition: color .3s var(--ease-smooth);
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .modal-tab.active { color: var(--text); }
+  .modal-tab-indicator {
+    position: absolute; top: 4px; bottom: 4px;
+    background: var(--surface); border-radius: 9px;
+    box-shadow: var(--shadow-sm);
+    transition: transform .4s var(--ease-spring), width .4s var(--ease-spring);
+    z-index: 0;
+  }
+  .modal input.note-title-input {
+    width: 100%; background: transparent; border: none; outline: none;
+    font-size: 22px; font-weight: 800; padding: 8px 0; margin-bottom: 6px;
+    color: var(--text); letter-spacing: -0.5px;
+  }
+  .modal input.note-title-input::placeholder { color: var(--text-3); font-weight: 500; }
+  .modal textarea.note-body-input {
+    width: 100%; background: transparent; border: none; outline: none;
+    font-size: 15.5px; line-height: 1.65; resize: none; min-height: 160px;
+    color: var(--text); padding: 8px 0; font-family: inherit;
+  }
+  .modal textarea.note-body-input::placeholder { color: var(--text-3); }
+  .meta-bar {
+    display: flex; gap: 16px; padding: 8px 0; border-top: 1px solid var(--line);
+    margin-top: 6px; font-size: 11px; color: var(--text-3);
+    font-weight: 500; font-variant-numeric: tabular-nums;
+  }
+
+  /* Изображения в редакторе */
+  .add-image-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 14px;
+    background: var(--surface-2);
+    border: 1.5px dashed var(--line-2);
+    border-radius: 12px;
+    font-size: 13px; font-weight: 600;
+    color: var(--text-2);
+    margin-bottom: 12px;
+    transition: all .2s;
+    cursor: pointer;
+  }
+  .add-image-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .add-image-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .add-image-btn svg { flex-shrink: 0; }
+  .images-editor {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 8px;
+    margin-bottom: 14px;
+    animation: fadeIn .3s var(--ease-smooth);
+  }
+  .image-preview {
+    position: relative;
+    aspect-ratio: 1;
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--surface-2);
+    animation: imgIn .4s var(--ease-spring);
+  }
+  @keyframes imgIn { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: scale(1); } }
+  .image-preview img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .img-remove {
+    position: absolute; top: 6px; right: 6px;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.65);
+    color: #fff; font-size: 13px;
+    display: flex; align-items: center; justify-content: center;
+    backdrop-filter: blur(6px);
+    transition: background .2s, transform .2s;
+    z-index: 1;
+  }
+  .img-remove:hover { background: var(--danger); transform: scale(1.1); }
+
+  /* Чеклист в редакторе */
+  .checklist-editor { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
+  .check-edit-row {
+    display: flex; align-items: center; gap: 10px; padding: 6px 0;
+    animation: rowIn .3s var(--ease-spring);
+    will-change: transform;
+  }
+  @keyframes rowIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: translateX(0); } }
+  .check-edit-row .checkbox { width: 24px; height: 24px; cursor: pointer; }
+  .check-edit-row.done .checkbox { background: var(--accent); border-color: var(--accent); box-shadow: 0 2px 8px var(--accent-glow); }
+  .check-edit-row.done .checkbox svg { stroke-dashoffset: 0; }
+  .check-edit-row input {
+    flex: 1; background: transparent; border: none; outline: none;
+    font-size: 15px; padding: 8px 0; color: var(--text); transition: color .25s;
+  }
+  .check-edit-row.done input { color: var(--text-3); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+  .check-edit-row .del-check {
+    color: var(--text-3); font-size: 15px; padding: 5px 9px; border-radius: 8px;
+    opacity: 0; transition: all .2s;
+  }
+  .check-edit-row:hover .del-check { opacity: 1; }
+  .check-edit-row .del-check:hover { color: var(--danger); background: rgba(255,59,48,0.1); }
+  .add-check-btn {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 0; color: var(--accent);
+    font-size: 14px; font-weight: 700; transition: opacity .2s; margin-left: 2px;
+  }
+  .add-check-btn:hover { opacity: 0.75; }
+  .add-check-btn .plus-circle {
+    width: 24px; height: 24px; border-radius: 50%;
+    border: 2px dashed var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; line-height: 1; font-weight: 400;
+  }
+
+  .color-picker-row { display: flex; gap: 10px; flex-wrap: wrap; padding: 16px 0 12px; margin-top: 12px; border-top: 1px solid var(--line); }
+  .color-dot {
+    width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
+    border: 2.5px solid transparent;
+    transition: all .3s var(--ease-spring); position: relative;
+  }
+  .color-dot:hover { transform: scale(1.15); }
+  .color-dot.active { border-color: var(--text); transform: scale(1.15); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+  .color-dot.active::after {
+    content: "✓"; position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 14px; font-weight: 800;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+  }
+  .modal-actions { display: flex; gap: 8px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .modal-actions button {
+    padding: 13px 22px; border-radius: 14px;
+    font-size: 14px; font-weight: 700;
+    transition: all .2s var(--ease-spring);
+  }
+  .btn-cancel { background: var(--surface-2); color: var(--text); }
+  .btn-cancel:hover { background: var(--surface-3); }
+  .btn-cancel:active { transform: scale(0.97); }
+  .btn-save {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff; margin-left: auto; flex: 0 0 auto;
+    box-shadow: 0 6px 20px var(--accent-glow);
+  }
+  .btn-save:hover { box-shadow: 0 10px 28px var(--accent-glow); }
+  .btn-save:active { transform: scale(0.97); }
+  .btn-save:disabled { opacity: .6; cursor: wait; }
+
+  /* Toast */
+  .toast-container {
+    position: fixed; bottom: 100px; left: 50%;
+    transform: translateX(-50%); z-index: 200;
+    display: flex; flex-direction: column; gap: 8px;
+    align-items: center; pointer-events: none;
+    width: calc(100% - 32px); max-width: 420px;
+  }
+  .toast {
+    background: var(--text); color: var(--bg);
+    padding: 12px 16px; border-radius: 16px;
+    font-size: 13.5px; font-weight: 600;
+    box-shadow: var(--shadow-lg);
+    display: flex; align-items: center; gap: 12px;
+    animation: toastIn .4s var(--ease-spring);
+    pointer-events: auto; max-width: 100%;
+  }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(20px) scale(0.9); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  .toast.out { animation: toastOut .3s var(--ease-out) forwards; }
+  @keyframes toastOut { to { opacity: 0; transform: translateY(20px) scale(0.9); } }
+  .toast-undo {
+    color: var(--accent); font-weight: 800;
+    padding: 2px 8px; border-radius: 8px;
+    transition: background .2s; flex-shrink: 0;
+  }
+  [data-theme="dark"] .toast-undo { color: #FF8C42; }
+  .toast-undo:hover { background: rgba(255,107,53,0.15); }
+
+  .confetti-piece { position: fixed; width: 8px; height: 8px; pointer-events: none; z-index: 500; will-change: transform, opacity; }
+  .ripple { position: absolute; border-radius: 50%; background: rgba(255,255,255,0.4); transform: scale(0); animation: rippleAnim .7s var(--ease-out); pointer-events: none; }
+  @keyframes rippleAnim { to { transform: scale(4); opacity: 0; } }
+  .note-card.long-pressing::after {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--danger); animation: longPressFill 0.7s linear forwards; transform-origin: left;
+    z-index: 3;
+  }
+  @keyframes longPressFill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text-3); background-clip: padding-box; border: 2px solid transparent; }
+
+  @media (max-width: 720px) {
+    .app-header-inner { flex-wrap: wrap; padding: 12px 16px; }
+    .app-brand-name { display: none; }
+    .search-box { order: 3; flex-basis: 100%; max-width: none; margin-top: 8px; }
+    .user-name { display: none; }
+    .user-badge { padding: 4px; }
+    .main { padding: 18px 16px 16px; }
+    .page-title { font-size: 26px; }
+    .page-stats { display: none; }
+    .notes-grid, .skeleton-grid { grid-template-columns: 1fr; gap: 12px; }
+    .note-card { min-height: 120px; padding: 18px 18px 14px; }
+    .note-thumbnail { margin: -18px -18px 12px; height: 110px; }
+    .fab-wrap { bottom: 16px; right: 16px; }
+    .fab-main { width: 56px; height: 56px; }
+    .modal { padding: 20px; max-height: 94vh; }
+    .modal-actions button { padding: 12px 20px; }
+    .auth-card { padding: 32px 24px; border-radius: 24px; }
+  }
+  @media (min-width: 721px) and (max-width: 1024px) { .notes-grid, .skeleton-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="ambient"></div>
+
+<div id="authScreen">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7 3h8l4 4v14H7z"/>
+          <path d="M15 3v4h4"/>
+          <line x1="10" y1="12" x2="16" y2="12"/>
+          <line x1="10" y1="16" x2="16" y2="16"/>
+          <line x1="10" y1="20" x2="13" y2="20"/>
+        </svg>
+      </div>
+      <div class="brand-name">Заметки<span class="dot">.</span></div>
+    </div>
+    <div class="auth-sub">Твои цели и планы — с любого устройства</div>
+
+    <div class="privacy-note">
+      <span class="ic">⚠️</span>
+      <span><b>Не оставляй личные данные</b> — пароли, паспорт, адрес, номера карт. Только цели и планы.</span>
+    </div>
+
+    <div class="tabs" id="authTabs">
+      <div class="tab-indicator" id="authTabIndicator"></div>
+      <button type="button" class="tab active" data-tab="login">Вход</button>
+      <button type="button" class="tab" data-tab="register">Регистрация</button>
+    </div>
+
+    <form id="authForm">
+      <div class="field">
+        <label for="authUsername">Логин</label>
+        <input type="text" id="authUsername" autocomplete="username" required placeholder="ivan_petrov">
+        <div class="hint">3–20 символов: латиница, цифры, _ и -</div>
+      </div>
+      <div class="field">
+        <label for="authPassword">Пароль</label>
+        <input type="password" id="authPassword" autocomplete="current-password" required placeholder="минимум 6 символов">
+      </div>
+      <div class="field" id="confirmField" style="display:none">
+        <label for="authPassword2">Повтори пароль</label>
+        <input type="password" id="authPassword2" autocomplete="new-password">
+      </div>
+      <button type="submit" class="auth-btn" id="authSubmit">Войти</button>
+      <div class="auth-error" id="authError"></div>
+      <div class="auth-info" id="authInfo"></div>
+    </form>
+
+    <div class="auth-hint">
+      ☁️ Заметки синхронизируются между устройствами.<br>
+      Зайди с того же логина на телефоне — всё будет там.
+    </div>
+  </div>
+</div>
+
+<div id="appScreen">
+  <header class="app-header">
+    <div class="app-header-inner">
+      <div class="app-brand">
+        <div class="app-brand-mark">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 3h8l4 4v14H7z"/>
+            <path d="M15 3v4h4"/>
+            <line x1="10" y1="12" x2="16" y2="12"/>
+            <line x1="10" y1="16" x2="16" y2="16"/>
+            <line x1="10" y1="20" x2="13" y2="20"/>
+          </svg>
+        </div>
+        <div class="app-brand-name">Заметки<span class="dot">.</span></div>
+      </div>
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Поиск заметок...">
+      </div>
+      <div class="header-actions">
+        <div class="sync-status" id="syncStatus" title="Синхронизация с облаком">
+          <span class="dot"></span><span>облако</span>
+        </div>
+        <button class="btn-icon" id="themeBtn" title="Сменить тему">🌙</button>
+        <button class="btn-icon" id="exportBtn" title="Скачать в JSON">⬇</button>
+        <button class="btn-icon" id="importBtn" title="Загрузить из JSON">⬆</button>
+        <div class="user-badge">
+          <div class="user-avatar" id="userAvatar">?</div>
+          <span class="user-name" id="userName">—</span>
+        </div>
+        <button class="btn-icon" id="logoutBtn" title="Выйти">↪</button>
+      </div>
+      <input type="file" id="importFile" accept=".json,application/json" style="display:none">
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="page-head">
+      <h1 class="page-title">Мои <span class="accent">заметки</span></h1>
+      <div class="page-stats">
+        <div class="stat">
+          <span class="stat-num" id="statTotal">0</span>
+          <span>всего</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num accent" id="statPinned">0</span>
+          <span>закреплено</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="filter-chips" id="filterChips">
+      <button class="chip active" data-filter="all">Все <span class="chip-count" id="cntAll">0</span></button>
+      <button class="chip" data-filter="pinned">📌 Закреплённые</button>
+      <button class="chip" data-filter="text">📝 Заметки</button>
+      <button class="chip" data-filter="checklist">☑ Списки</button>
+    </div>
+
+    <div class="skeleton-grid" id="skeletonGrid" style="display:none">
+      <div class="skeleton-card"><div class="skeleton-line w-60"></div><div class="skeleton-line w-80"></div><div class="skeleton-line w-40"></div></div>
+      <div class="skeleton-card"><div class="skeleton-line w-80"></div><div class="skeleton-line w-60"></div><div class="skeleton-line w-40"></div></div>
+      <div class="skeleton-card"><div class="skeleton-line w-40"></div><div class="skeleton-line w-80"></div><div class="skeleton-line w-60"></div></div>
+    </div>
+
+    <div class="notes-grid" id="notesGrid"></div>
+    <div class="empty-state" id="emptyState" style="display:none">
+      <div class="empty-illustration">📝</div>
+      <h3 id="emptyTitle">Пока пусто</h3>
+      <p id="emptyText">Нажми на «+» внизу, чтобы создать первую заметку</p>
+    </div>
+  </main>
+
+  <div class="fab-wrap">
+    <div class="fab-menu" id="fabMenu">
+      <button class="fab-item" id="fabText"><span class="ic">📝</span><span>Заметка</span></button>
+      <button class="fab-item" id="fabList"><span class="ic">☑</span><span>Список</span></button>
+    </div>
+    <button class="fab-main" id="fabMain" aria-label="Создать"><span class="plus">+</span></button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal">
+    <div class="modal-drag-handle"></div>
+    <div class="modal-tabs" id="modalTabs">
+      <div class="modal-tab-indicator" id="modalTabIndicator"></div>
+      <button type="button" class="modal-tab active" data-mtype="text"><span>📝</span> Заметка</button>
+      <button type="button" class="modal-tab" data-mtype="checklist"><span>☑</span> Список</button>
+    </div>
+    <input type="text" class="note-title-input" id="noteTitle" placeholder="Заголовок" maxlength="200">
+    <div id="textEditor">
+      <button type="button" class="add-image-btn" id="addImageBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2"/>
+          <circle cx="9" cy="9" r="2"/>
+          <path d="M21 15l-5-5L5 21"/>
+        </svg>
+        <span id="addImageLabel">Фото</span>
+      </button>
+      <div class="images-editor" id="imagesEditor" style="display:none"></div>
+      <textarea class="note-body-input" id="noteBody" placeholder="Пиши о целях, планах, идеях..."></textarea>
+      <div class="meta-bar">
+        <span id="wordCount">0 слов</span>
+        <span id="charCount">0 символов</span>
+      </div>
+    </div>
+    <div id="checklistEditor" style="display:none">
+      <div class="checklist-editor" id="checklistRows"></div>
+      <button type="button" class="add-check-btn" id="addCheckBtn">
+        <span class="plus-circle">+</span>
+        <span>Добавить пункт</span>
+      </button>
+    </div>
+    <div class="color-picker-row" id="colorPicker"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn-cancel" id="modalCancel">Отмена</button>
+      <button type="button" class="btn-save" id="modalSave">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="imageInput" accept="image/*" multiple style="display:none">
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* ============================================================
+   ВСТАВЬ СЮДА СВОИ КЛЮЧИ ИЗ SUPABASE (Project Settings → API)
+   ============================================================ */
+const SUPABASE_URL = 'https://pkjofnbckbbnlfjagqmp.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_4bDSTwr0CZrqtU7j6YwcPA_xR-cZbM-';
+
+(() => {
+  function envBanner(title, detail) {
+    const b = document.createElement('div');
+    b.className = 'env-banner';
+    b.innerHTML = `<b>${title}</b><small>${detail}</small>`;
+    document.body.appendChild(b);
+    document.body.classList.add('has-banner');
+  }
+  if (!window.supabase) {
+    envBanner('⚠️ Supabase SDK не загрузился', 'Проверь интернет и обнови страницу.');
+    return;
+  }
+  if (SUPABASE_URL.includes('ВСТАВЬ') || SUPABASE_ANON_KEY.includes('ВСТАВЬ')) {
+    envBanner('⚠️ Не вставлены ключи Supabase', 'Найди внизу SUPABASE_URL и SUPABASE_ANON_KEY, вставь значения из Supabase → Project Settings → API.');
+    return;
+  }
+  if (!window.isSecureContext) {
+    envBanner('⚠️ Нужен HTTPS', 'Supabase требует HTTPS или localhost.');
+    return;
+  }
+
+  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: false },
+  });
+  const FAKE_DOMAIN = 'notes.local';
+  const toEmail = (u) => u.toLowerCase().trim() + '@' + FAKE_DOMAIN;
+
+  const K_THEME = 'pro_notes_theme';
+  const K_ONBOARDED = 'pro_notes_onboarded';
+  const MAX_IMAGES = 5;
+  const NOTE_COLORS = [
+    { id: 'coral', v: '#FF6B35' }, { id: 'rose', v: '#FF3B6B' },
+    { id: 'gold', v: '#FFB800' }, { id: 'green', v: '#34C759' },
+    { id: 'teal', v: '#00C7BE' }, { id: 'blue', v: '#007AFF' },
+    { id: 'violet', v: '#AF52DE' }, { id: 'graphite', v: '#8E8E93' },
+  ];
+
+  function haptic(t = 'light') {
+    if (!navigator.vibrate) return;
+    const p = { light: [8], medium: [15], heavy: [25], success: [10, 30, 20] };
+    try { navigator.vibrate(p[t] || [8]); } catch {}
+  }
+
+  let currentUser = null;
+  let currentNotes = [];
+  let searchQuery = '';
+  let filterType = 'all';
+  let authMode = 'login';
+  let modalType = 'text';
+  let editingId = null;
+  let selectedColor = NOTE_COLORS[0].v;
+  let tempChecklist = [];
+  let tempImages = [];
+  let syncTimer = null;
+
+  const $ = (id) => document.getElementById(id);
+  const authScreen = $('authScreen'), appScreen = $('appScreen');
+  const authForm = $('authForm'), authUsername = $('authUsername');
+  const authPassword = $('authPassword'), authPassword2 = $('authPassword2');
+  const confirmField = $('confirmField');
+  const authSubmit = $('authSubmit'), authError = $('authError'), authInfo = $('authInfo');
+  const notesGrid = $('notesGrid'), emptyState = $('emptyState');
+  const skeletonGrid = $('skeletonGrid');
+  const emptyTitle = $('emptyTitle'), emptyText = $('emptyText');
+  const userName = $('userName'), userAvatar = $('userAvatar');
+  const searchInput = $('searchInput');
+  const statTotal = $('statTotal'), statPinned = $('statPinned');
+  const modalBackdrop = $('modalBackdrop');
+  const noteTitle = $('noteTitle'), noteBody = $('noteBody');
+  const textEditor = $('textEditor'), checklistEditor = $('checklistEditor');
+  const checklistRows = $('checklistRows');
+  const imagesEditor = $('imagesEditor');
+  const imageInput = $('imageInput');
+  const addImageBtn = $('addImageBtn'), addImageLabel = $('addImageLabel');
+  const colorPicker = $('colorPicker');
+  const wordCount = $('wordCount'), charCount = $('charCount');
+  const toastContainer = $('toastContainer');
+  const fabMain = $('fabMain'), fabMenu = $('fabMenu');
+  const syncStatus = $('syncStatus');
+
+  /* ============ THEME ============ */
+  function applyTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    localStorage.setItem(K_THEME, t);
+    const tb = $('themeBtn');
+    if (tb) tb.textContent = t === 'dark' ? '☀' : '🌙';
+  }
+  function initTheme() {
+    const saved = localStorage.getItem(K_THEME);
+    if (saved) applyTheme(saved);
+    else applyTheme(window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  }
+  $('themeBtn').addEventListener('click', () => {
+    haptic('light');
+    applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+
+  /* ============ SYNC STATUS ============ */
+  function setSyncStatus(state, text) {
+    syncStatus.classList.remove('syncing', 'error');
+    if (state === 'syncing') syncStatus.classList.add('syncing');
+    if (state === 'error') syncStatus.classList.add('error');
+    const span = syncStatus.querySelector('span:not(.dot)');
+    if (span) span.textContent = text;
+    if (syncTimer) clearTimeout(syncTimer);
+    if (state !== 'error') {
+      syncTimer = setTimeout(() => {
+        syncStatus.classList.remove('syncing', 'error');
+        if (span) span.textContent = 'облако';
+      }, 3000);
+    }
+  }
+
+  /* ============ TOAST ============ */
+  function showToast(msg, opts = {}) {
+    const el = document.createElement('div');
+    el.className = 'toast';
+    const span = document.createElement('span');
+    span.style.flex = '1'; span.textContent = msg;
+    el.appendChild(span);
+    if (opts.action) {
+      const btn = document.createElement('button');
+      btn.className = 'toast-undo';
+      btn.textContent = opts.action.label;
+      btn.addEventListener('click', () => { opts.action.onClick?.(); dismiss(); });
+      el.appendChild(btn);
+    }
+    toastContainer.appendChild(el);
+    let dismissed = false;
+    function dismiss() {
+      if (dismissed) return;
+      dismissed = true; el.classList.add('out');
+      setTimeout(() => el.remove(), 300);
+    }
+    setTimeout(dismiss, opts.duration || 2400);
+  }
+
+  /* ============ CONFETTI ============ */
+  function confetti(x, y, count = 20) {
+    const colors = ['#FF6B35','#FFB800','#34C759','#007AFF','#AF52DE','#FF3B6B'];
+    for (let i = 0; i < count; i++) {
+      const p = document.createElement('div');
+      p.className = 'confetti-piece';
+      p.style.background = colors[Math.floor(Math.random() * colors.length)];
+      p.style.left = x + 'px'; p.style.top = y + 'px';
+      p.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+      document.body.appendChild(p);
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+      const velocity = 100 + Math.random() * 150;
+      const dx = Math.cos(angle) * velocity;
+      const dy = Math.sin(angle) * velocity - 150;
+      const rot = (Math.random() - 0.5) * 720;
+      p.animate([
+        { transform: 'translate(0,0) rotate(0deg)', opacity: 1 },
+        { transform: `translate(${dx}px, ${dy + 300}px) rotate(${rot}deg)`, opacity: 0 }
+      ], { duration: 1000 + Math.random() * 400, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }
+      ).onfinish = () => p.remove();
+    }
+  }
+
+  /* ============ RIPPLE ============ */
+  function attachRipple(btn) {
+    btn.addEventListener('click', (e) => {
+      const rect = btn.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height);
+      const r = document.createElement('span');
+      r.className = 'ripple';
+      r.style.width = r.style.height = size + 'px';
+      r.style.left = (e.clientX - rect.left - size / 2) + 'px';
+      r.style.top = (e.clientY - rect.top - size / 2) + 'px';
+      btn.appendChild(r);
+      setTimeout(() => r.remove(), 700);
+    });
+  }
+  document.querySelectorAll('.fab-main, .fab-item, .auth-btn, .btn-save').forEach(attachRipple);
+
+  /* ============ TAB INDICATOR ============ */
+  function updateTabIndicator(container, indicator, activeBtn) {
+    if (!activeBtn) return;
+    const rect = activeBtn.getBoundingClientRect();
+    const crect = container.getBoundingClientRect();
+    indicator.style.width = rect.width + 'px';
+    indicator.style.transform = `translateX(${rect.left - crect.left - 4}px)`;
+  }
+  const authTabs = $('authTabs');
+  const authTabIndicator = $('authTabIndicator');
+  function setAuthTab(mode) {
+    authTabs.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === mode));
+    updateTabIndicator(authTabs, authTabIndicator, authTabs.querySelector('.tab.active'));
+  }
+  authTabs.querySelectorAll('.tab').forEach(t => {
+    t.addEventListener('click', () => {
+      haptic('light');
+      authMode = t.dataset.tab;
+      setAuthTab(authMode);
+      const isReg = authMode === 'register';
+      authSubmit.textContent = isReg ? 'Создать аккаунт' : 'Войти';
+      confirmField.style.display = isReg ? 'block' : 'none';
+      authPassword2.required = isReg;
+      authPassword.autocomplete = isReg ? 'new-password' : 'current-password';
+      hideAuthMessages();
+    });
+  });
+  setTimeout(() => setAuthTab('login'), 100);
+  window.addEventListener('resize', () => {
+    if (authScreen.style.display !== 'none') setAuthTab(authMode);
+    const modalActive = document.querySelector('.modal-tab.active');
+    if (modalActive) updateTabIndicator($('modalTabs'), $('modalTabIndicator'), modalActive);
+  });
+
+  /* ============ AUTH ============ */
+  function showAuthError(m) { authError.textContent = m; authError.classList.add('show'); authInfo.classList.remove('show'); }
+  function showAuthInfo(m) { authInfo.textContent = m; authInfo.classList.add('show'); authError.classList.remove('show'); }
+  function hideAuthMessages() { authError.classList.remove('show'); authInfo.classList.remove('show'); }
+
+  function translateAuthError(err) {
+    const m = (err?.message || '').toLowerCase();
+    if (m.includes('user already registered') || m.includes('already been registered')) return 'Этот логин уже занят';
+    if (m.includes('invalid login credentials')) return 'Неверный логин или пароль';
+    if (m.includes('email not confirmed')) return 'Отключи «Confirm email» в Supabase → Authentication → Providers → Email';
+    if (m.includes('password should be at least')) return 'Пароль слишком короткий (мин. 6)';
+    if (m.includes('rate limit') || m.includes('too many')) return 'Слишком много попыток, подожди минуту';
+    if (m.includes('failed to fetch') || m.includes('networkerror')) return 'Нет связи с Supabase — проверь интернет';
+    if (m.includes('invalid api key')) return 'Неверный anon key — проверь настройки';
+    return err?.message || 'Ошибка';
+  }
+
+  authForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    hideAuthMessages();
+    haptic('medium');
+    authSubmit.disabled = true;
+    const btnText = authSubmit.textContent;
+    authSubmit.textContent = '…';
+    try {
+      const raw = authUsername.value.trim();
+      const username = raw.toLowerCase();
+      const password = authPassword.value;
+      if (!/^[a-z0-9_-]{3,20}$/.test(username)) throw new Error('Логин: 3–20 символов, латиница, цифры, _ или -');
+      if (password.length < 6) throw new Error('Пароль минимум 6 символов');
+      const email = toEmail(username);
+      if (authMode === 'register') {
+        if (authPassword2.value !== password) throw new Error('Пароли не совпадают');
+        const { data, error } = await supabase.auth.signUp({
+          email, password, options: { data: { username } },
+        });
+        if (error) throw error;
+        if (!data.session) throw new Error('Аккаунт создан, но вход не удался. Отключи «Confirm email» в Supabase → Authentication → Providers → Email.');
+        haptic('success');
+        showToast('Аккаунт создан ✨');
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        haptic('success');
+      }
+    } catch (err) {
+      haptic('heavy');
+      showAuthError(translateAuthError(err));
+    } finally {
+      authSubmit.disabled = false;
+      authSubmit.textContent = btnText;
+    }
+  });
+
+  function displayName() {
+    if (!currentUser) return '—';
+    return currentUser.user_metadata?.username || currentUser.email?.split('@')[0] || '—';
+  }
+  function enterApp() {
+    authScreen.style.display = 'none';
+    appScreen.style.display = 'block';
+    const name = displayName();
+    userName.textContent = name;
+    userAvatar.textContent = name.charAt(0).toUpperCase();
+    loadNotes();
+  }
+  function leaveApp() {
+    authScreen.style.display = 'flex';
+    appScreen.style.display = 'none';
+    authForm.reset();
+    authMode = 'login';
+    setAuthTab('login');
+    authSubmit.textContent = 'Войти';
+    confirmField.style.display = 'none';
+    authPassword.autocomplete = 'current-password';
+    hideAuthMessages();
+    currentNotes = [];
+    notesGrid.innerHTML = '';
+  }
+  $('logoutBtn').addEventListener('click', async () => {
+    haptic('medium');
+    await supabase.auth.signOut();
+    showToast('Вы вышли');
+  });
+
+  /* ============ NOTES: LOAD ============ */
+  async function loadNotes() {
+    notesGrid.style.display = 'none';
+    emptyState.style.display = 'none';
+    skeletonGrid.style.display = 'grid';
+    setSyncStatus('syncing', 'загрузка');
+
+    const { data, error } = await supabase
+      .from('notes')
+      .select('*')
+      .order('updated_at', { ascending: false });
+
+    skeletonGrid.style.display = 'none';
+    notesGrid.style.display = 'grid';
+
+    if (error) {
+      setSyncStatus('error', 'ошибка');
+      console.error('load notes error:', error);
+      showToast('Ошибка загрузки: ' + error.message);
+      currentNotes = [];
+      renderNotes();
+      return;
+    }
+
+    currentNotes = (data || []).map(n => ({
+      id: n.id,
+      type: n.type || 'text',
+      title: n.title || '',
+      body: n.body || '',
+      items: Array.isArray(n.items) ? n.items : [],
+      images: Array.isArray(n.images) ? n.images : [],
+      color: n.color || NOTE_COLORS[0].v,
+      pinned: !!n.pinned,
+      created: new Date(n.created_at).getTime(),
+      updated: new Date(n.updated_at).getTime(),
+    }));
+    setSyncStatus('idle', 'облако');
+    renderNotes();
+  }
+
+  /* ============ NOTES: RENDER ============ */
+  function fmtDate(ts) {
+    const d = new Date(ts), now = new Date();
+    const diff = now - d;
+    if (diff < 60000) return 'сейчас';
+    if (diff < 3600000) return Math.floor(diff / 60000) + ' мин';
+    if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+    if (diff < 86400000 * 7) return d.toLocaleDateString('ru-RU', { weekday: 'short' });
+    return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  }
+  function isFullyDone(note) {
+    if (note.type !== 'checklist' || !note.items?.length) return false;
+    return note.items.every(i => i.done);
+  }
+  function updateStats() {
+    animateNumber(statTotal, currentNotes.length);
+    animateNumber(statPinned, currentNotes.filter(n => n.pinned).length);
+    const cntAll = $('cntAll');
+    if (cntAll) cntAll.textContent = currentNotes.length;
+  }
+  function animateNumber(el, target) {
+    const current = parseInt(el.textContent) || 0;
+    if (current === target) return;
+    const diff = target - current;
+    let step = 0;
+    const steps = 12;
+    const timer = setInterval(() => {
+      step++;
+      el.textContent = Math.round(current + (diff * step) / steps);
+      if (step >= steps) { el.textContent = target; clearInterval(timer); }
+    }, 25);
+  }
+
+  function renderNotes() {
+    const q = searchQuery.toLowerCase().trim();
+    let list = currentNotes.slice();
+    if (filterType === 'text') list = list.filter(n => n.type === 'text');
+    else if (filterType === 'checklist') list = list.filter(n => n.type === 'checklist');
+    else if (filterType === 'pinned') list = list.filter(n => n.pinned);
+    if (q) {
+      list = list.filter(n => {
+        if ((n.title || '').toLowerCase().includes(q)) return true;
+        if (n.type === 'text' && (n.body || '').toLowerCase().includes(q)) return true;
+        if (n.type === 'checklist' && n.items?.some(i => (i.text || '').toLowerCase().includes(q))) return true;
+        return false;
+      });
+    }
+    list.sort((a, b) => {
+      if (a.pinned && !b.pinned) return -1;
+      if (!a.pinned && b.pinned) return 1;
+      return b.updated - a.updated;
+    });
+    updateStats();
+
+    if (!list.length) {
+      notesGrid.innerHTML = '';
+      emptyState.style.display = 'block';
+      if (q) {
+        emptyTitle.textContent = 'Ничего не найдено';
+        emptyText.textContent = 'Попробуй другой запрос';
+        emptyState.querySelector('.empty-illustration').textContent = '🔍';
+      } else if (filterType === 'pinned') {
+        emptyTitle.textContent = 'Нет закреплённых';
+        emptyText.textContent = 'Зажми заметку, чтобы закрепить';
+        emptyState.querySelector('.empty-illustration').textContent = '📌';
+      } else if (filterType === 'text') {
+        emptyTitle.textContent = 'Нет заметок';
+        emptyText.textContent = 'Создай заметку через «+»';
+        emptyState.querySelector('.empty-illustration').textContent = '📝';
+      } else if (filterType === 'checklist') {
+        emptyTitle.textContent = 'Нет списков';
+        emptyText.textContent = 'Создай список через «+»';
+        emptyState.querySelector('.empty-illustration').textContent = '☑';
+      } else {
+        emptyTitle.textContent = 'Пока пусто';
+        emptyText.textContent = 'Нажми на «+» внизу, чтобы создать первую заметку';
+        emptyState.querySelector('.empty-illustration').textContent = '📝';
+      }
+      return;
+    }
+    emptyState.style.display = 'none';
+
+    notesGrid.innerHTML = list.map((n, i) => {
+      const isCl = n.type === 'checklist';
+      const titleText = n.title || (isCl ? 'Список' : 'Без названия');
+      const titleCls = n.title ? '' : 'empty';
+
+      const items = n.items || [];
+      const images = n.images || [];
+      const doneCount = items.filter(x => x.done).length;
+      const progress = items.length ? doneCount / items.length : 0;
+
+      // Thumbnail
+      const thumbnailHtml = images.length ? `
+        <div class="note-thumbnail">
+          <img src="${images[0].data}" alt="">
+          ${images.length > 1 ? `<div class="thumb-more">+${images.length - 1}</div>` : ''}
+        </div>
+      ` : '';
+
+      // Для чеклиста - только невыполненные первыми
+      let checklistHtml = '';
+      if (isCl) {
+        const pending = items.filter(x => !x.done);
+        if (pending.length === 0 && items.length > 0) {
+          checklistHtml = `<div class="check-all-done"><span class="em">🎉</span> Всё выполнено</div>`;
+        } else {
+          const visible = pending.slice(0, 4);
+          const moreCount = pending.length - visible.length;
+          checklistHtml = visible.map(item => `
+            <div class="check-item" data-toggle="${n.id}:${item.id}">
+              <div class="checkbox"><svg viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></svg></div>
+              <span class="check-text">${esc(item.text || 'Пусто')}</span>
+            </div>
+          `).join('') + (moreCount > 0 ? `<div class="check-more">+${moreCount} ещё</div>` : '');
+        }
+      }
+
+      const progressRing = isCl && items.length ? `
+        <svg class="progress-ring" viewBox="0 0 20 20">
+          <circle class="bg" cx="10" cy="10" r="8"/>
+          <circle class="fg" cx="10" cy="10" r="8"
+            stroke-dasharray="${2 * Math.PI * 8}"
+            stroke-dashoffset="${2 * Math.PI * 8 * (1 - progress)}"/>
+        </svg>
+      ` : '';
+
+      return `
+        <div class="note-card ${n.pinned ? 'pinned' : ''}" data-id="${n.id}" style="--note-color:${n.color};animation-delay:${Math.min(i * 30, 400)}ms">
+          ${thumbnailHtml}
+          <div class="note-header">
+            <div class="note-title-wrap">
+              <div class="note-title ${titleCls}">${esc(titleText)}</div>
+            </div>
+            <div class="note-badges">
+              ${n.pinned ? '<div class="pin-icon">📌</div>' : ''}
+              <div class="type-icon">${isCl ? '☑' : '📝'}</div>
+            </div>
+          </div>
+          ${isCl ? `<div class="note-checklist">${checklistHtml}</div>`
+                 : `<div class="note-body">${esc(n.body || 'Пустая заметка')}</div>`}
+          <div class="note-footer">
+            <div class="note-meta">
+              ${progressRing}
+              <span>${isCl && items.length ? `${doneCount}/${items.length} · ` : ''}${fmtDate(n.updated)}</span>
+            </div>
+            <button type="button" class="note-delete" data-delete="${n.id}" title="Удалить">✕</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  /* ============ CLICK HANDLERS ============ */
+  let longPressTimer = null;
+  notesGrid.addEventListener('pointerdown', (e) => {
+    const card = e.target.closest('.note-card');
+    if (!card) return;
+    if (e.target.closest('[data-toggle], [data-delete]')) return;
+    const id = card.dataset.id;
+    longPressTimer = setTimeout(() => {
+      haptic('heavy');
+      togglePin(id);
+      longPressTimer = null;
+      card.classList.remove('long-pressing');
+    }, 700);
+    card.classList.add('long-pressing');
+  });
+  ['pointerup', 'pointerleave', 'pointercancel', 'pointermove'].forEach(evt => {
+    notesGrid.addEventListener(evt, () => {
+      if (longPressTimer) clearTimeout(longPressTimer);
+      longPressTimer = null;
+      document.querySelectorAll('.note-card.long-pressing').forEach(c => c.classList.remove('long-pressing'));
+    });
+  });
+
+  notesGrid.addEventListener('click', async (e) => {
+    const toggleEl = e.target.closest('[data-toggle]');
+    if (toggleEl) {
+      e.stopPropagation();
+      const [noteId, itemId] = toggleEl.dataset.toggle.split(':');
+      const note = currentNotes.find(n => n.id === noteId);
+      if (!note?.items) return;
+      const item = note.items.find(x => x.id === itemId);
+      if (!item) return;
+      const wasFull = isFullyDone(note);
+      item.done = !item.done;
+      note.updated = Date.now();
+      haptic(item.done ? 'medium' : 'light');
+      const nowFull = isFullyDone(note);
+      if (!wasFull && nowFull) {
+        const rect = toggleEl.getBoundingClientRect();
+        confetti(rect.left + rect.width / 2, rect.top, 24);
+        haptic('success');
+        showToast('Список выполнен! 🎉', { duration: 2600 });
+      }
+      renderNotes();
+      setSyncStatus('syncing', 'сохранение');
+      const { error } = await supabase
+        .from('notes')
+        .update({ items: note.items, updated_at: new Date().toISOString() })
+        .eq('id', noteId);
+      if (error) {
+        setSyncStatus('error', 'ошибка');
+        showToast('Не сохранилось: ' + error.message);
+      } else {
+        setSyncStatus('idle', 'облако');
+      }
+      return;
+    }
+
+    const delBtn = e.target.closest('[data-delete]');
+    if (delBtn) {
+      e.stopPropagation();
+      haptic('medium');
+      await deleteNote(delBtn.dataset.delete);
+      return;
+    }
+    const card = e.target.closest('.note-card');
+    if (card) { haptic('light'); openModal(card.dataset.id); }
+  });
+
+  async function togglePin(id) {
+    const note = currentNotes.find(n => n.id === id);
+    if (!note) return;
+    note.pinned = !note.pinned;
+    note.updated = Date.now();
+    renderNotes();
+    setSyncStatus('syncing', 'сохранение');
+    const { error } = await supabase
+      .from('notes')
+      .update({ pinned: note.pinned, updated_at: new Date().toISOString() })
+      .eq('id', id);
+    if (error) {
+      setSyncStatus('error', 'ошибка');
+      showToast('Не сохранилось: ' + error.message);
+    } else {
+      setSyncStatus('idle', 'облако');
+      showToast(note.pinned ? 'Закреплено 📌' : 'Откреплено');
+    }
+  }
+
+  async function deleteNote(id) {
+    const idx = currentNotes.findIndex(n => n.id === id);
+    if (idx < 0) return;
+    const removed = currentNotes[idx];
+    const card = notesGrid.querySelector(`[data-id="${id}"]`);
+    currentNotes.splice(idx, 1);
+    if (card) {
+      card.classList.add('removing');
+      card.addEventListener('animationend', () => renderNotes(), { once: true });
+    } else {
+      renderNotes();
+    }
+    haptic('heavy');
+    setSyncStatus('syncing', 'удаление');
+    const { error } = await supabase.from('notes').delete().eq('id', id);
+    if (error) {
+      setSyncStatus('error', 'ошибка');
+      showToast('Не удалилось: ' + error.message);
+      currentNotes.splice(idx, 0, removed);
+      renderNotes();
+      return;
+    }
+    setSyncStatus('idle', 'облако');
+    showToast('Удалено', {
+      duration: 4000,
+      action: {
+        label: 'Отменить',
+        onClick: async () => {
+          const row = {
+            id: removed.id,
+            user_id: currentUser.id,
+            type: removed.type,
+            title: removed.title,
+            body: removed.body || '',
+            items: removed.items || [],
+            images: removed.images || [],
+            color: removed.color,
+            pinned: removed.pinned,
+            created_at: new Date(removed.created).toISOString(),
+            updated_at: new Date().toISOString(),
+          };
+          const { error } = await supabase.from('notes').insert(row);
+          if (error) { showToast('Не восстановилось: ' + error.message); return; }
+          currentNotes.splice(idx, 0, removed);
+          renderNotes();
+          showToast('Восстановлено');
+        }
+      }
+    });
+  }
+
+  document.querySelectorAll('.chip').forEach(ch => {
+    ch.addEventListener('click', () => {
+      haptic('light');
+      document.querySelectorAll('.chip').forEach(x => x.classList.remove('active'));
+      ch.classList.add('active');
+      filterType = ch.dataset.filter;
+      renderNotes();
+    });
+  });
+  searchInput.addEventListener('input', (e) => { searchQuery = e.target.value; renderNotes(); });
+
+  /* ============ FAB ============ */
+  fabMain.addEventListener('click', () => {
+    haptic('medium');
+    const open = fabMenu.classList.toggle('open');
+    fabMain.classList.toggle('rotated', open);
+  });
+  $('fabText').addEventListener('click', () => { closeFab(); openModal(null, 'text'); });
+  $('fabList').addEventListener('click', () => { closeFab(); openModal(null, 'checklist'); });
+  function closeFab() { fabMenu.classList.remove('open'); fabMain.classList.remove('rotated'); }
+  document.addEventListener('click', (e) => { if (!e.target.closest('.fab-wrap')) closeFab(); });
+
+  /* ============ MODAL ============ */
+  function setModalTab(type) {
+    modalType = type;
+    $('modalTabs').querySelectorAll('.modal-tab').forEach(x => x.classList.toggle('active', x.dataset.mtype === type));
+    updateTabIndicator($('modalTabs'), $('modalTabIndicator'), $('modalTabs').querySelector('.modal-tab.active'));
+    textEditor.style.display = type === 'text' ? 'block' : 'none';
+    checklistEditor.style.display = type === 'checklist' ? 'block' : 'none';
+    if (type === 'checklist' && tempChecklist.length === 0) {
+      tempChecklist = [{ id: genId(), text: '', done: false }];
+      renderChecklistEditor();
+    }
+    if (type === 'text') renderImagesEditor();
+  }
+  $('modalTabs').querySelectorAll('.modal-tab').forEach(t => {
+    t.addEventListener('click', () => { haptic('light'); setModalTab(t.dataset.mtype); });
+  });
+
+  function genId() {
+    if (crypto.randomUUID) return crypto.randomUUID();
+    const b = crypto.getRandomValues(new Uint8Array(16));
+    return Array.from(b).map(x => x.toString(16).padStart(2, '0')).join('');
+  }
+
+  /* ============ ИЗОБРАЖЕНИЯ ============ */
+  function compressImage(file, maxDim = 1000, quality = 0.8) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          let { width, height } = img;
+          if (width > height && width > maxDim) {
+            height = Math.round(height * maxDim / width);
+            width = maxDim;
+          } else if (height > maxDim) {
+            width = Math.round(width * maxDim / height);
+            height = maxDim;
+          }
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = reject;
+        img.src = e.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function renderImagesEditor() {
+    if (!tempImages.length) {
+      imagesEditor.style.display = 'none';
+      imagesEditor.innerHTML = '';
+      addImageBtn.disabled = false;
+      addImageLabel.textContent = 'Фото';
+      return;
+    }
+    imagesEditor.style.display = 'grid';
+    imagesEditor.innerHTML = tempImages.map(img => `
+      <div class="image-preview">
+        <img src="${img.data}" alt="">
+        <button type="button" class="img-remove" data-imgdel="${img.id}">✕</button>
+      </div>
+    `).join('');
+    addImageBtn.disabled = tempImages.length >= MAX_IMAGES;
+    addImageLabel.textContent = tempImages.length >= MAX_IMAGES
+      ? `Максимум ${MAX_IMAGES}`
+      : `Фото (${tempImages.length}/${MAX_IMAGES})`;
+  }
+
+  addImageBtn.addEventListener('click', () => imageInput.click());
+  imageInput.addEventListener('change', async (e) => {
+    const files = Array.from(e.target.files);
+    if (!files.length) return;
+    if (tempImages.length + files.length > MAX_IMAGES) {
+      showToast(`Максимум ${MAX_IMAGES} фото`);
+      e.target.value = '';
+      return;
+    }
+    showToast('Обработка...', { duration: 5000 });
+    for (const file of files) {
+      if (!file.type.startsWith('image/')) continue;
+      try {
+        const compressed = await compressImage(file);
+        tempImages.push({ id: genId(), data: compressed, name: file.name });
+      } catch (err) {
+        console.error('compress failed:', err);
+        showToast('Не удалось обработать фото');
+      }
+    }
+    renderImagesEditor();
+    e.target.value = '';
+    haptic('success');
+  });
+
+  imagesEditor.addEventListener('click', (e) => {
+    const del = e.target.closest('[data-imgdel]');
+    if (!del) return;
+    tempImages = tempImages.filter(i => i.id !== del.dataset.imgdel);
+    renderImagesEditor();
+    haptic('medium');
+  });
+
+  /* ============ ЧЕКЛИСТ ============ */
+  function renderChecklistEditor() {
+    // Сортируем: невыполненные сверху
+    const sorted = [...tempChecklist].sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0));
+    checklistRows.innerHTML = sorted.map((item, idx) => `
+      <div class="check-edit-row ${item.done ? 'done' : ''}" data-cid="${item.id}">
+        <div class="checkbox" data-ctoggle="${item.id}"><svg viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></svg></div>
+        <input type="text" data-ctext="${item.id}" value="${esc(item.text)}" placeholder="Пункт ${idx + 1}">
+        <button type="button" class="del-check" data-cdel="${item.id}">✕</button>
+      </div>
+    `).join('');
+    const inputs = checklistRows.querySelectorAll('[data-ctext]');
+    const last = inputs[inputs.length - 1];
+    if (last && last.value === '') setTimeout(() => last.focus(), 60);
+  }
+
+  // FLIP-анимация перестановки
+  function reorderChecklistDOM() {
+    const rows = Array.from(checklistRows.children);
+    if (!rows.length) return;
+    const firstPositions = new Map();
+    rows.forEach(r => firstPositions.set(r.dataset.cid, r.getBoundingClientRect()));
+
+    // Сортируем массив
+    tempChecklist.sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0));
+
+    // Переставляем DOM
+    tempChecklist.forEach(item => {
+      const row = checklistRows.querySelector(`[data-cid="${item.id}"]`);
+      if (row) checklistRows.appendChild(row);
+    });
+
+    // FLIP-анимация
+    requestAnimationFrame(() => {
+      rows.forEach(r => {
+        const first = firstPositions.get(r.dataset.cid);
+        if (!first) return;
+        const last = r.getBoundingClientRect();
+        const dx = first.left - last.left;
+        const dy = first.top - last.top;
+        if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+        r.style.transition = 'none';
+        r.style.transform = `translate(${dx}px, ${dy}px)`;
+        requestAnimationFrame(() => {
+          r.style.transition = 'transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1)';
+          r.style.transform = '';
+        });
+      });
+    });
+  }
+
+  checklistRows.addEventListener('click', (e) => {
+    const toggle = e.target.closest('[data-ctoggle]');
+    if (toggle) {
+      const id = toggle.dataset.ctoggle;
+      const item = tempChecklist.find(x => x.id === id);
+      if (!item) return;
+      item.done = !item.done;
+      const row = checklistRows.querySelector(`[data-cid="${id}"]`);
+      if (row) row.classList.toggle('done', item.done);
+      haptic(item.done ? 'medium' : 'light');
+      // Через 250мс (после завершения анимации зачёркивания) переставляем
+      setTimeout(() => reorderChecklistDOM(), 250);
+      return;
+    }
+    const del = e.target.closest('[data-cdel]');
+    if (del) {
+      haptic('medium');
+      tempChecklist = tempChecklist.filter(x => x.id !== del.dataset.cdel);
+      if (tempChecklist.length === 0) tempChecklist = [{ id: genId(), text: '', done: false }];
+      renderChecklistEditor();
+    }
+  });
+  checklistRows.addEventListener('input', (e) => {
+    const inp = e.target.closest('[data-ctext]');
+    if (!inp) return;
+    const item = tempChecklist.find(x => x.id === inp.dataset.ctext);
+    if (item) item.text = inp.value;
+  });
+  checklistRows.addEventListener('keydown', (e) => {
+    const inp = e.target.closest('[data-ctext]');
+    if (!inp) return;
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const idx = tempChecklist.findIndex(x => x.id === inp.dataset.ctext);
+      if (idx < 0 || !tempChecklist[idx].text.trim()) return;
+      // Добавляем после последнего невыполненного
+      const newItem = { id: genId(), text: '', done: false };
+      const lastPendingIdx = tempChecklist.map(i => !i.done).lastIndexOf(true);
+      tempChecklist.splice(lastPendingIdx + 1, 0, newItem);
+      renderChecklistEditor();
+    } else if (e.key === 'Backspace' && inp.value === '' && tempChecklist.length > 1) {
+      e.preventDefault();
+      const idx = tempChecklist.findIndex(x => x.id === inp.dataset.ctext);
+      tempChecklist.splice(idx, 1);
+      renderChecklistEditor();
+    }
+  });
+  $('addCheckBtn').addEventListener('click', () => {
+    haptic('light');
+    const newItem = { id: genId(), text: '', done: false };
+    const lastPendingIdx = tempChecklist.map(i => !i.done).lastIndexOf(true);
+    if (lastPendingIdx === -1) tempChecklist.push(newItem);
+    else tempChecklist.splice(lastPendingIdx + 1, 0, newItem);
+    renderChecklistEditor();
+  });
+
+  /* ============ COLOR PICKER ============ */
+  function buildColorPicker() {
+    colorPicker.innerHTML = NOTE_COLORS.map(c =>
+      `<div class="color-dot ${c.v === selectedColor ? 'active' : ''}" data-color="${c.v}" style="background:${c.v}"></div>`
+    ).join('');
+  }
+  colorPicker.addEventListener('click', (e) => {
+    const dot = e.target.closest('.color-dot');
+    if (!dot) return;
+    selectedColor = dot.dataset.color;
+    buildColorPicker();
+    haptic('light');
+  });
+
+  /* ============ COUNTERS ============ */
+  function updateCounts() {
+    const t = noteBody.value;
+    const words = t.trim() ? t.trim().split(/\s+/).length : 0;
+    wordCount.textContent = `${words} ${plural(words, ['слово','слова','слов'])}`;
+    charCount.textContent = `${t.length} ${plural(t.length, ['символ','символа','символов'])}`;
+  }
+  function plural(n, forms) {
+    const a = Math.abs(n) % 100, b = a % 10;
+    if (a > 10 && a < 20) return forms[2];
+    if (b > 1 && b < 5) return forms[1];
+    if (b === 1) return forms[0];
+    return forms[2];
+  }
+  noteBody.addEventListener('input', updateCounts);
+
+  /* ============ OPEN/CLOSE MODAL ============ */
+  function openModal(id, presetType) {
+    editingId = id;
+    if (id) {
+      const note = currentNotes.find(n => n.id === id);
+      if (!note) return;
+      noteTitle.value = note.title || '';
+      selectedColor = note.color || NOTE_COLORS[0].v;
+      if (note.type === 'checklist') {
+        tempChecklist = (note.items || []).map(i => ({ ...i }));
+        if (tempChecklist.length === 0) tempChecklist = [{ id: genId(), text: '', done: false }];
+        tempChecklist.sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0));
+        setModalTab('checklist');
+        renderChecklistEditor();
+      } else {
+        noteBody.value = note.body || '';
+        tempImages = (note.images || []).map(i => ({ ...i }));
+        setModalTab('text');
+        renderImagesEditor();
+        updateCounts();
+      }
+    } else {
+      noteTitle.value = '';
+      noteBody.value = '';
+      tempImages = [];
+      tempChecklist = [{ id: genId(), text: '', done: false }];
+      selectedColor = NOTE_COLORS[Math.floor(Math.random() * NOTE_COLORS.length)].v;
+      updateCounts();
+      setModalTab(presetType || 'text');
+      renderImagesEditor();
+    }
+    buildColorPicker();
+    modalBackdrop.classList.add('show');
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => { if (modalType === 'text') noteTitle.focus(); }, 200);
+  }
+  function closeModal() {
+    modalBackdrop.classList.remove('show');
+    document.body.style.overflow = '';
+    editingId = null;
+    tempChecklist = [];
+    tempImages = [];
+    haptic('light');
+  }
+  $('modalCancel').addEventListener('click', closeModal);
+  modalBackdrop.addEventListener('click', (e) => { if (e.target === modalBackdrop) closeModal(); });
+
+  /* ============ SAVE ============ */
+  async function saveNote() {
+    const title = noteTitle.value.trim();
+    const now = new Date().toISOString();
+    haptic('success');
+    const btn = $('modalSave');
+    btn.disabled = true;
+
+    try {
+      let payload;
+      if (modalType === 'text') {
+        const body = noteBody.value;
+        if (!title && !body.trim() && tempImages.length === 0) { showToast('Пустая заметка'); return; }
+        payload = {
+          type: 'text', title, body, items: [],
+          images: tempImages,
+          color: selectedColor,
+          updated_at: now,
+        };
+      } else {
+        const items = tempChecklist
+          .filter(i => i.text.trim() || i.done)
+          .map(i => ({ id: i.id, text: i.text.trim(), done: i.done }));
+        if (!title && items.length === 0) { showToast('Пустой список'); return; }
+        payload = {
+          type: 'checklist', title, body: '', items,
+          images: [],
+          color: selectedColor,
+          updated_at: now,
+        };
+      }
+
+      setSyncStatus('syncing', 'сохранение');
+
+      if (editingId) {
+        const { data, error } = await supabase
+          .from('notes')
+          .update(payload)
+          .eq('id', editingId)
+          .select()
+          .single();
+        if (error) throw error;
+        const idx = currentNotes.findIndex(n => n.id === editingId);
+        if (idx >= 0 && data) currentNotes[idx] = mapNote(data);
+      } else {
+        const { data, error } = await supabase
+          .from('notes')
+          .insert({ ...payload, user_id: currentUser.id, pinned: false })
+          .select()
+          .single();
+        if (error) throw error;
+        if (data) currentNotes.unshift(mapNote(data));
+      }
+
+      setSyncStatus('idle', 'облако');
+      closeModal();
+      renderNotes();
+      showToast('Сохранено ☁️');
+    } catch (err) {
+      setSyncStatus('error', 'ошибка');
+      showToast('Ошибка: ' + err.message);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+  function mapNote(n) {
+    return {
+      id: n.id, type: n.type || 'text',
+      title: n.title || '', body: n.body || '',
+      items: Array.isArray(n.items) ? n.items : [],
+      images: Array.isArray(n.images) ? n.images : [],
+      color: n.color || NOTE_COLORS[0].v,
+      pinned: !!n.pinned,
+      created: new Date(n.created_at).getTime(),
+      updated: new Date(n.updated_at).getTime(),
+    };
+  }
+  $('modalSave').addEventListener('click', saveNote);
+
+  document.addEventListener('keydown', (e) => {
+    const modalOpen = modalBackdrop.classList.contains('show');
+    if (e.key === 'Escape' && modalOpen) closeModal();
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && modalOpen) { e.preventDefault(); saveNote(); }
+  });
+
+  /* ============ EXPORT / IMPORT ============ */
+  $('exportBtn').addEventListener('click', () => {
+    if (!currentUser) return;
+    haptic('light');
+    const data = {
+      app: 'pro-notes', version: 3,
+      username: displayName(),
+      exported: new Date().toISOString(),
+      notes: currentNotes,
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `notes-${displayName()}-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('Файл скачан');
+  });
+
+  $('importBtn').addEventListener('click', () => $('importFile').click());
+  $('importFile').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const data = JSON.parse(text);
+      if (!Array.isArray(data.notes)) throw new Error('Неверный формат');
+      if (!confirm(`Импортировать ${data.notes.length} заметок в облако?`)) { e.target.value = ''; return; }
+      const rows = data.notes.map(n => ({
+        user_id: currentUser.id,
+        type: n.type === 'checklist' ? 'checklist' : 'text',
+        title: n.title || '',
+        body: n.body || '',
+        items: Array.isArray(n.items) ? n.items : [],
+        images: Array.isArray(n.images) ? n.images : [],
+        color: n.color || NOTE_COLORS[0].v,
+        pinned: !!n.pinned,
+        created_at: n.created ? new Date(n.created).toISOString() : new Date().toISOString(),
+        updated_at: n.updated ? new Date(n.updated).toISOString() : new Date().toISOString(),
+      }));
+      setSyncStatus('syncing', 'импорт');
+      const { error } = await supabase.from('notes').insert(rows);
+      if (error) throw error;
+      setSyncStatus('idle', 'облако');
+      await loadNotes();
+      haptic('success');
+      showToast(`Импортировано: ${rows.length}`);
+    } catch (err) {
+      setSyncStatus('error', 'ошибка');
+      showToast('Ошибка: ' + err.message);
+    }
+    e.target.value = '';
+  });
+
+  /* ============ AUTH STATE ============ */
+  supabase.auth.onAuthStateChange((event, session) => {
+    if (session?.user) {
+      currentUser = session.user;
+      enterApp();
+    } else {
+      currentUser = null;
+      leaveApp();
+    }
+  });
+
+  async function init() {
+    initTheme();
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session?.user) {
+        currentUser = session.user;
+        enterApp();
+      } else {
+        leaveApp();
+      }
+    } catch (err) {
+      console.error('getSession failed:', err);
+      leaveApp();
+    }
+    if (!localStorage.getItem(K_ONBOARDED)) {
+      setTimeout(() => {
+        showToast('Добро пожаловать! Зажми заметку, чтобы закрепить 📌', { duration: 5000 });
+      }, 2500);
+      localStorage.setItem(K_ONBOARDED, '1');
+    }
+  }
+  init();
+})();
+</script>
+</body>
+</html>
